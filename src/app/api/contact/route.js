@@ -1,11 +1,11 @@
 import { Pool } from "pg";
 
-
 const pool =
   globalThis.__contactPool ??
   (globalThis.__contactPool = new Pool({
     connectionString: process.env.DATABASE_URL,
     ssl: { rejectUnauthorized: false },
+    connectionTimeoutMillis: 5000,
     max: 1,
   }));
 
@@ -19,6 +19,9 @@ export async function POST(request) {
     return Response.json({ ok: false, error: "Invalid request." }, { status: 400 });
   }
 
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return Response.json({ ok: false, error: "Invalid request." }, { status: 400 });
+  }
   // Spam trap: real visitors never see or fill this hidden field.
   if (body.website) {
     return Response.json({ ok: true });
@@ -41,6 +44,9 @@ export async function POST(request) {
     );
   }
 
+  if (!process.env.DATABASE_URL) {
+    return Response.json({ ok: false, error: "Contact form unavailable." }, { status: 503 });
+  }
   try {
     await pool.query(
       "insert into public.contact_messages (name, email, message) values ($1, $2, $3)",

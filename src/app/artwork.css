@@ -1,0 +1,139 @@
+.artwork {
+  position: relative;
+  justify-self: center;
+  width: min(108%, 78svh);
+  aspect-ratio: 1;
+  container-type: inline-size;
+  isolation: isolate;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.artwork::before, .artwork::after {
+  content: "";
+  z-index: -1;
+  pointer-events: none;
+  position: absolute;
+}
+.artwork::before {
+  inset: -44%;
+  background:
+    radial-gradient(ellipse 34% 32% at 54% 54%, #7a3ce73b, transparent 96%),
+    radial-gradient(ellipse 36% 39% at 56% 49%, #38207e54, transparent 98%),
+    radial-gradient(ellipse 52% 47% at 56% 53%, #24144378, transparent);
+}
+.artwork::after {
+  inset: auto 19% 1%;
+  height: 11%;
+  background: radial-gradient(ellipse, #8750e739, #7842de12 48%, transparent 72%);
+  filter: blur(9px);
+  animation: breathe 4s ease-in-out infinite alternate;
+}
+.artwork > * { position: absolute; }
+.stars, .orbits, .tech-tiles, .robot-poster, .drag-note { pointer-events: none; }
+.stars {
+  width: 156%;
+  left: -27%;
+  top: -21%;
+  color: #b59af1;
+  fill: currentColor;
+  mask-image: radial-gradient(ellipse closest-side, black 60%, transparent 94%);
+}
+.spark { fill: #e2d5ff; filter: drop-shadow(0 0 5px #a972ff); animation: glint 3.4s ease-in-out infinite alternate; }
+.spark:nth-of-type(even) { animation-delay: -2.1s; }
+.orbits { color: #9877ef; width: 118%; left: -8%; top: -10%; }
+.orbit-points { fill: #d9c2ff; filter: drop-shadow(0 0 5px #ae77ff) drop-shadow(0 0 9px #8137ff); }
+.robot, .robot-poster {
+  width: 94%;
+  height: 94%;
+  top: 2%;
+  left: 3%;
+  transition: opacity .24s;
+}
+.robot { cursor: grab; touch-action: pan-y; opacity: 0; pointer-events: none; border-radius: 34%; }
+.robot:active { cursor: grabbing; }
+.robot.interactive { pointer-events: auto; }
+.robot.loaded { opacity: 1; }
+.robot-poster { animation: drift 4.1s ease-in-out infinite; }
+.robot-poster:has(+ .loaded) { opacity: 0; animation: none; }
+@keyframes drift {
+  25% { transform: translateY(-1.1%) rotate(1deg); }
+  75% { transform: translateY(1.1%) rotate(-1deg); }
+}
+.drag-note {
+  top: 86%;
+  left: 74%;
+  color: #c4aaf8;
+  font: 500 clamp(17px, 3.65cqw, 25px)/1 "Caveat", cursive;
+  transform: rotate(-8deg);
+  white-space: nowrap;
+}
+.drag-note svg { position: absolute; width: 70%; bottom: 50%; right: 104%; transform: rotate(6deg); }
+.tech-tiles { inset: 0; }
+.tile {
+  position: absolute;
+  width: 12%;
+  aspect-ratio: 1;
+  border-radius: 26%;
+  color: var(--tile-color);
+  background:
+    linear-gradient(132deg, #ffffff1c, transparent 47%, #ffffff08),
+    linear-gradient(45deg, #18132c, #241d40);
+  box-shadow:
+    inset 1px 1px 1.5px #ffffff59,
+    inset -1px -1px 2px #d6cfff35,
+    0 1px #51466b, 0 3px #3c3256, 0 5px #2a233b, 0 6px #625084,
+    0 12px 28px #08031b75, 0 0 42px #8f54ff18;
+  display: grid;
+  place-items: center;
+  transform: perspective(480px) rotateZ(var(--turn)) rotateX(12deg) rotateY(var(--tilt));
+  animation: float 6.5s ease-in-out infinite alternate;
+}
+.tile svg { width: 65%; filter: drop-shadow(0 0 7px color-mix(in srgb, var(--tile-color), transparent 68%)); }
+.tile.react {
+  --turn: -15deg;
+  --tilt: 23deg;
+  --tile-color: #63e2ff;
+  top: 15.5%;
+  left: 10%;
+}
+.tile.js {
+  --turn: 14deg;
+  --tilt: -19deg;
+  --tile-color: #ffe166;
+  width: 10.2%;
+  top: 56%;
+  right: -1%;
+  animation-delay: -4.7s;
+  animation-duration: 5.9s;
+}
+.tile.js svg { width: 57%; }
+.tile.node {
+  --turn: 10deg;
+  --tilt: 19deg;
+  --tile-color: #86ea9e;
+  width: 10.5%;
+  top: 76%;
+  left: 9.5%;
+  animation-delay: -2.6s;
+  animation-duration: 5.3s;
+}
+.tile.node svg { width: 60%; }
+@keyframes float {
+  from { translate: 0 -7%; }
+  to { translate: 2% 12%; }
+}
+@keyframes glint { from { opacity: .94; } to { opacity: .34; } }
+@keyframes breathe { to { opacity: .6; scale: .82; } }
+[data-theme="light"] .artwork::before { opacity: .51; }
+[data-theme="light"] .stars { color: #704ab4; }
+[data-theme="light"] .drag-note { color: #613e9e; }
+[data-theme="light"] .orbit-points, [data-theme="light"] .spark { fill: #9360f9; }
+@media (max-width: 960px) {
+  .artwork { width: 104%; }
+}
+@media (max-width: 740px) {
+  .artwork { width: min(100%, 470px); margin-block: 10px 0; }
+  .tile.js { right: 1%; }
+  .drag-note { left: 74%; }
+  .drag-note svg { width: 56%; }
+}

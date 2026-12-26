@@ -1,100 +1,110 @@
+"use client";
+
+import { useRef, useState } from "react";
 import Image from "next/image";
+import { ArrowUpRight, ArrowRight, X } from "lucide-react";
+import { github, GitHubIcon } from "./Brand";
+import { projects } from "./projects-data";
 
-const projects = [
-  {
-    title: "AI-Powered Evangadi Forum",
-    thumb: "/projects/forum.png",
-    description:
-      "A community Q&A platform that pairs peer expertise with AI-generated draft answers, semantic vector search, and automated answer-quality evaluation for faster, more durable learning. In the live demo the PDF knowledge base is switched off; it runs locally.",
-    tags: ["React", "Node.js", "MySQL", "Vector Search", "Gemini API", "JWT"],
-    live: "https://evangadi-ai-forum-rose.vercel.app",
-    github: "https://github.com/mubarekM/evangadi-ai-forum",
-  },
-  {
-    title: "English with Nafyad",
-    thumb: "/projects/nafyad.png",
-    description:
-      "An online English learning platform with step-by-step live classes, a structured curriculum, class schedules, and student enrollment for real-world and academic English.",
-    tags: ["Next.js", "React", "Tailwind CSS", "Supabase"],
-    live: "https://nafyadi.vercel.app",
-    github: "https://github.com/mubarekM/nafyadi",
-  },
-  {
-    title: "ChatGPT Clone",
-    thumb: "/projects/chatgpt.png",
-    description:
-      "A full-stack AI chat app. Users talk to an assistant focused on programming and IT topics, and their conversation history is saved to and loaded from a database.",
-    tags: ["React", "Node.js", "Express", "Supabase", "PostgreSQL", "Gemini API"],
-    live: "https://mubarek-chatgpt-clone.vercel.app",
-    github: "https://github.com/mubarekM/mubarek-mustefa-ai",
-  },
-  {
-    title: "Netflix Clone",
-    thumb: "/projects/netflix.png",
-    description:
-      "A fully responsive web app that recreates the Netflix interface, with dynamic movie rows, a promotional banner, and API-driven content.",
-    tags: ["React", "Vite", "CSS Modules", "TMDB API"],
-    live: "https://netflix-clone-ten-pi-10.vercel.app",
-    github: "https://github.com/mubarekM/netflix-clone",
-  },
-];
+const filters = ["All", "Full-stack", "AI", "Interactive"];
 
-function LinkText({ href, children }) {
+function tiltPreview(event) {
+  if (event.pointerType !== "mouse") return;
+  const card = event.currentTarget;
+  const { top, left, width, height } = card.getBoundingClientRect();
+  card.style.setProperty("--rx", `${(0.4 - (event.clientY - top) / height) * 9}deg`);
+  card.style.setProperty("--ry", `${((event.clientX - left) / width - 0.5) * 10}deg`);
+}
+
+function Preview({ project }) {
   return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noreferrer"
-      className="text-sm font-medium text-slate-300 hover:text-teal-300"
-    >
-      {children} ↗
-    </a>
+    <div className="preview" style={{ "--tint": project.color }}>
+      <Image src={`/projects/${project.id}.png`} alt={`${project.title} website`} width={1280} height={720}
+        sizes="(max-width: 760px) 80vw, (max-width: 1460px) 40vw, 540px" />
+    </div>
+  );
+}
+
+function Links({ project }) {
+  return (
+    <div className="project-links">
+      <a href={project.live} aria-label={`Live demo of ${project.title}`} target="_blank" rel="noreferrer">
+        Live demo <ArrowUpRight size={17} />
+      </a>
+      <a href={`${github}/${project.repo}`} aria-label={`${project.title} on GitHub`} target="_blank" rel="noreferrer">
+        <GitHubIcon size={17} /> GitHub
+      </a>
+    </div>
   );
 }
 
 export default function Projects() {
+  const [filter, setFilter] = useState("All");
+  const [selected, setSelected] = useState(null);
+  const dialog = useRef(null);
+  const visible = projects.filter((p) => filter === "All" || p.categories.includes(filter));
+
+  function showProject(project) {
+    setSelected(project);
+    dialog.current.showModal();
+    dialog.current.scrollTop = 0;
+  }
+
   return (
-    <ul>
-      {projects.map((p) => (
-        <li key={p.title} className="group relative mb-12">
-          <div className="absolute -inset-x-4 -inset-y-4 hidden rounded-md transition lg:-inset-x-6 lg:block lg:group-hover:bg-slate-800/50"></div>
-          <div className="relative grid gap-4 sm:grid-cols-8 sm:gap-8">
-            <Image
-              src={p.thumb}
-              alt={`Screenshot of ${p.title}`}
-              width={400}
-              height={225}
-              className="rounded border-2 border-slate-200/10 transition group-hover:border-slate-200/30 sm:col-span-2 sm:translate-y-1"
-            />
-            <div className="sm:col-span-6">
-              <h4 className="font-medium leading-snug text-slate-200">
-                <a
-                  href={p.live}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="hover:text-teal-300"
-                >
-                  {p.title} ↗
-                </a>
-              </h4>
-              <p className="mt-2 text-sm leading-normal">{p.description}</p>
-              <div className="mt-3 flex gap-4">
-                <LinkText href={p.live}>Live site</LinkText>
-                <LinkText href={p.github}>GitHub</LinkText>
-              </div>
-              <ul className="mt-2 flex flex-wrap" aria-label="Technologies used">
-                {p.tags.map((tag) => (
-                  <li key={tag} className="mr-1.5 mt-2">
-                    <span className="flex items-center rounded-full bg-teal-400/10 px-3 py-1 text-xs font-medium leading-5 text-teal-300">
-                      {tag}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+    <section className="section projects" id="projects" aria-labelledby="projects-title">
+      <div className="wrap">
+        <div className="section-title">
+          <h2 id="projects-title">Selected projects<span>.</span></h2>
+          <div className="filters" role="group" aria-label="Filter projects">
+            {filters.map((label) => (
+              <button key={label} type="button" aria-pressed={filter === label} onClick={() => setFilter(label)}>
+                {label}
+              </button>
+            ))}
           </div>
-        </li>
-      ))}
-    </ul>
+        </div>
+        <p className="sr-only" aria-live="polite">{visible.length} projects shown</p>
+        <div className="project-grid">
+          {visible.map((project) => (
+            <article key={project.id} className="project" onPointerMove={tiltPreview}>
+              <Preview project={project} />
+              <div className="project-heading">
+                <h3>
+                  <button onClick={() => showProject(project)} aria-haspopup="dialog">
+                    {project.title}<span className="sr-only"> project details</span>
+                    <ArrowRight size={21} />
+                  </button>
+                </h3>
+              </div>
+              <p>{project.description}</p>
+              <Links project={project} />
+            </article>
+          ))}
+        </div>
+        <a href={`${github}?tab=repositories`} className="button more-work" target="_blank" rel="noreferrer">
+          <GitHubIcon size={19} /> All repositories <ArrowUpRight size={17} />
+        </a>
+      </div>
+      <dialog ref={dialog} className="project-dialog" aria-labelledby="detail-title"
+        onClick={(event) => { if (event.target === dialog.current) dialog.current.close(); }}
+        onClose={() => setSelected(null)}>
+        <div className="dialog-inner">
+          <button type="button" className="icon-button close-dialog" onClick={() => dialog.current.close()}
+            aria-label="Close project details"><X size={20} /></button>
+          {selected && (
+            <>
+              <Preview project={selected} />
+              <div className="detail-copy">
+                <p className="eyebrow">{selected.kind}</p>
+                <h3 id="detail-title">{selected.title}</h3>
+                {selected.details.map((text) => <p key={text}>{text}</p>)}
+                <ul aria-label="Technologies">{selected.stack.map((tool) => <li key={tool}>{tool}</li>)}</ul>
+                <Links project={selected} />
+              </div>
+            </>
+          )}
+        </div>
+      </dialog>
+    </section>
   );
 }
