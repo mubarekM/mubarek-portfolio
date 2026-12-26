@@ -133,6 +133,7 @@ function glow(parent, color, size, ...xyz) {
 
 function makeHead(root, m) {
   const head = group(root, 0, 0.78, 0);
+  const ears = [];
   const back = [];
   for (let j = 0; j <= 16; j++) {
     const a = halfPi * j / 16;
@@ -165,6 +166,7 @@ function makeHead(root, m) {
 
   for (const side of [-1, 1]) {
     const ear = group(head, side * 1.19, -0.06, -0.006);
+    ears.push(ear);
     ear.rotation.y = side * halfPi;
     disc(ear, m.joint, 0.457, 0.18);
     ring(ear, m.graphite, 0.427, 0.047, 0, 0, 0.1);
@@ -188,7 +190,7 @@ function makeHead(root, m) {
   disc(aerial, m.steel, 0.038, 0.39, 0, 0.36).rotation.x = 0;
   ball(aerial, m.violet, 0.107, 0, 0.552);
   glow(aerial, 0x9b6aff, 0.69, 0, 0.569, 0.136);
-  return { head, blink: (blink) => { screen.emissiveMap = blink ? closed : open; }, closed };
+  return { head, ears, blink: (blink) => { screen.emissiveMap = blink ? closed : open; }, closed };
 }
 
 function makeLaptop(root, m) {
@@ -225,6 +227,7 @@ function makeLaptop(root, m) {
   for (const side of [-1, 1]) {
     for (const z of [0.18, 0.33]) box(laptop, m.joint, 0.004, 0.025, 0.11, 0.002, side * 0.95, -0.008, z);
   }
+  return laptop;
 }
 
 function makeBody(root, m) {
@@ -287,6 +290,6 @@ export function createRobot(scene) {
   const root = group(scene);
   const helmet = makeHead(root, m);
   const boots = makeBody(root, m);
-  makeLaptop(root, m);
-  return { root, boots, ...helmet };
+  const laptop = makeLaptop(root, m);
+  return { root, boots, laptop, ...helmet };
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Check, Copy } from "lucide-react";
 import { email, Socials } from "./Brand";
 
@@ -9,6 +9,10 @@ export default function ContactSection() {
   const [error, setError] = useState("");
   const [copy, setCopy] = useState("");
   const [draft, setDraft] = useState("");
+  const copyTimer = useRef(null);
+  const sending = status === "sending";
+
+  useEffect(() => () => clearTimeout(copyTimer.current), []);
 
   async function copyAddress() {
     try {
@@ -17,16 +21,18 @@ export default function ContactSection() {
     } catch {
       setCopy("Select the address to copy it.");
     }
-    setTimeout(() => setCopy(""), 3000);
+    clearTimeout(copyTimer.current);
+    copyTimer.current = setTimeout(() => setCopy(""), 3000);
   }
 
   async function handleSubmit(event) {
     event.preventDefault();
-    if (status === "sending") return;
+    if (sending) return;
     const form = event.currentTarget;
     const data = Object.fromEntries(new FormData(form));
     setStatus("sending");
     setError("");
+    setDraft("");
     try {
       const response = await fetch("/api/contact", {
         method: "POST",
@@ -57,7 +63,7 @@ export default function ContactSection() {
         <div>
           <p className="eyebrow">Contact</p>
           <h2 id="contact-title">Let’s talk<span>.</span></h2>
-          <p className="contact-note">Have a project in mind or a role to discuss? Tell me a little about it and I’ll get back to you by email.</p>
+          <p className="contact-note">Have a project, a role or a tutoring question in mind? Tell me what you’re working on and I’ll get back to you by email.</p>
           <div className="email">
             <a href={`mailto:${email}`}>{email}</a>
             <button type="button" onClick={copyAddress} aria-label="Copy email address">
@@ -67,22 +73,22 @@ export default function ContactSection() {
           </div>
           <Socials />
         </div>
-        <form onSubmit={handleSubmit} onInput={() => { if (status !== "sending") setStatus("idle"); }}>
+        <form method="post" action="/api/contact" onSubmit={handleSubmit} onInput={() => { if (!sending) setStatus("idle"); }}>
           <label hidden>
             Website
             <input type="text" name="website" tabIndex={-1} autoComplete="off" />
           </label>
           <label>Name
-            <input type="text" name="name" required maxLength={100} autoComplete="name" placeholder="Your name" />
+            <input type="text" name="name" readOnly={sending} required maxLength={100} autoComplete="name" placeholder="Your name" />
           </label>
           <label>Email
-            <input type="email" name="email" required maxLength={200} autoComplete="email" placeholder="you@example.com" />
+            <input type="email" name="email" readOnly={sending} required maxLength={200} autoComplete="email" placeholder="you@example.com" />
           </label>
           <label className="message">Message
-            <textarea name="message" required minLength={5} maxLength={2000} rows={5} placeholder="What would you like to build?" />
+            <textarea name="message" readOnly={sending} required minLength={5} maxLength={2000} rows={5} placeholder="How can I help?" />
           </label>
-          <button type="submit" disabled={status === "sending"} className="button primary">
-            {status === "sending" ? "Sending…" : "Send message"} <ArrowUpRight size={19} />
+          <button type="submit" disabled={sending} className="button primary">
+            {sending ? "Sending…" : "Send message"} <ArrowUpRight size={19} />
           </button>
           <p role="status" className="response">
             {status === "sent" && "Thanks for reaching out! Your message has been sent."}

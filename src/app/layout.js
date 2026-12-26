@@ -8,16 +8,16 @@ const sans = localFont({
   display: "swap",
 });
 
-const title = "Mubarek Mustefa — Full-Stack & AI Developer";
+const title = "Mubarek Mustefa — Full-Stack & AI Developer · Educator";
 const description =
-  "Explore Mubarek Mustefa’s work in full-stack development, interactive 3D and AI, from a solar system explorer to a coding forum with semantic search.";
+  "Mubarek Mustefa builds web apps and teaches in Addis Ababa, Ethiopia. Try his interactive gravity lesson and explore six projects in AI, 3D and education.";
 
 export const metadata = {
   metadataBase: new URL("https://mubarek-codes.vercel.app"),
   title,
   description,
   alternates: { canonical: "/" },
-  authors: [{ name: "Mubarek Mustefa" }],
+  authors: [{ name: "Mubarek Mustefa Muhammadhussien" }],
   openGraph: {
     title,
     description,

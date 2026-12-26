@@ -27,14 +27,16 @@ export async function POST(request) {
     return Response.json({ ok: true });
   }
 
-  const name = String(body.name ?? "").trim();
-  const email = String(body.email ?? "").trim();
-  const message = String(body.message ?? "").trim();
+  const fields = [body.name, body.email, body.message];
+  if (fields.some((value) => typeof value !== "string" || value.includes("\0"))) {
+    return Response.json({ ok: false, error: "Please enter a name, email and message." }, { status: 400 });
+  }
+  const [name, email, message] = fields.map((value) => value.trim());
 
   if (name.length < 1 || name.length > 100) {
     return Response.json({ ok: false, error: "Please enter your name." }, { status: 400 });
   }
-  if (!emailPattern.test(email) || email.length > 200) {
+  if (email.length > 200 || !emailPattern.test(email)) {
     return Response.json({ ok: false, error: "Please enter a valid email address." }, { status: 400 });
   }
   if (message.length < 5 || message.length > 2000) {
@@ -54,7 +56,7 @@ export async function POST(request) {
     );
     return Response.json({ ok: true });
   } catch (error) {
-    console.error("contact insert failed:", error.message);
+    console.error("Contact insert failed:", error.code ?? "unknown database error");
     return Response.json(
       { ok: false, error: "Could not send your message. Please try again later." },
       { status: 500 },

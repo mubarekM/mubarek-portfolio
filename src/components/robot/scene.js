@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { createRobot } from "./model";
+import { createBlueprint } from "./blueprint";
 
 // A small studio reflected in the glass, silver trim and laptop lid.
 function studio(renderer) {
@@ -48,7 +49,10 @@ export function mountScene(canvas, context) {
   light(0x9252ff, 5, 3, 1.5, -3.2);
   light(0x79d8ff, 3.4, -4, 0.2, -4);
   light(0x7554fc, 0.58, 0, -4, 2);
-  const { root, head, boots, blink, closed } = createRobot(scene);
+  const robot = createRobot(scene);
+  const { root, head, boots, blink, closed } = robot;
+  const updateBlueprint = createBlueprint(robot);
+  let blueprint = 0, scanTarget = 0;
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let visible = true, frame, lastTime = 0, time = 0;
   let drag = null, angle = 0, target = 0, direction = 0;
@@ -88,8 +92,13 @@ export function mountScene(canvas, context) {
     }
     lookX += ((idle ? pointerX : 0) - lookX) * ease;
     lookY += ((idle ? pointerY : 0) - lookY) * ease;
+    if (blueprint !== scanTarget) {
+      const step = idle ? dt / 0.85 : 1;
+      blueprint += Math.max(-step, Math.min(step, scanTarget - blueprint));
+      updateBlueprint(blueprint);
+    }
     draw();
-    if (idle || Math.abs(angle - target) > 0.001 || Math.abs(lookX) + Math.abs(lookY) > 0.001) schedule();
+    if (idle || blueprint !== scanTarget || Math.abs(angle - target) > 0.001 || Math.abs(lookX) + Math.abs(lookY) > 0.001) schedule();
   }
 
   const resize = new ResizeObserver(() => {
@@ -132,6 +141,10 @@ export function mountScene(canvas, context) {
   function spin(sign = 1) {
     direction = sign;
     target = Math.round(angle / (2 * Math.PI) + sign) * 2 * Math.PI;
+    schedule();
+  }
+  function setBlueprint(enabled) {
+    scanTarget = enabled ? 1 : 0;
     schedule();
   }
   function end(event) {
@@ -185,5 +198,5 @@ export function mountScene(canvas, context) {
     environment.dispose();
     renderer.dispose();
   }
-  return { spin, dispose };
+  return { spin, setBlueprint, dispose };
 }

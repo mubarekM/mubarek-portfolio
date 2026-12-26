@@ -1,6 +1,7 @@
 import { Mail, Send } from "lucide-react";
 
 export const github = "https://github.com/mubarekM";
+export const linkedIn = "https://www.linkedin.com/in/mubarek-mustefa-2a455137a";
 export const email = "mubarekalx@gmail.com";
 
 export function Logo() {
@@ -32,7 +33,7 @@ function LinkedInIcon() {
 
 const socials = [
   { title: "GitHub", url: github, icon: <GitHubIcon /> },
-  { title: "LinkedIn", url: "https://www.linkedin.com/in/mubarek-mustefa-2a455137a", icon: <LinkedInIcon /> },
+  { title: "LinkedIn", url: linkedIn, icon: <LinkedInIcon /> },
   { title: "Telegram", url: "https://t.me/Frm0to1", icon: <Send size={22} /> },
 ];
 

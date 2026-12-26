@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Menu, Moon, Pause, Play, Sun, X } from "lucide-react";
 import { Logo } from "./Brand";
 
-const sections = ["Home", "Projects", "About", "Experience"];
+const sections = ["Home", "Projects", "Teaching", "About", "Experience"];
 
 function toggleSetting(setting, value, fallback) {
   const root = document.documentElement;
@@ -37,8 +37,9 @@ export default function Header() {
     const elements = [...document.querySelectorAll("main > section[id]")];
     const update = () => {
       setScrolled(window.scrollY > 32);
-      const visible = elements.findLast((el) => el.getBoundingClientRect().top <= window.innerHeight * 0.4);
-      setActive(visible?.id || "home");
+      const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+      const visible = elements.findLast((el) => el.getBoundingClientRect().top <= Math.max(80, window.innerHeight * 0.4));
+      setActive(atEnd ? "contact" : visible?.id || "home");
     };
     update();
     window.addEventListener("scroll", update, { passive: true });
@@ -80,7 +81,9 @@ export default function Header() {
             <span className="sun"><Sun size={20} /><span className="sr-only">Use light theme</span></span>
             <span className="moon"><Moon size={20} /><span className="sr-only">Use dark theme</span></span>
           </button>
-          <a className="button header-contact" href="#contact">Let’s talk <ArrowUpRight size={18} /></a>
+          <a className="button header-contact" href="#contact" aria-current={active === "contact" ? "location" : undefined}>
+            Let’s talk <ArrowUpRight size={18} />
+          </a>
           <button className="icon-button menu-button" ref={menu} aria-label={open ? "Close menu" : "Open menu"}
             aria-controls="primary-navigation" aria-expanded={open} onClick={() => setOpen(!open)}>
             {open ? <X /> : <Menu />}

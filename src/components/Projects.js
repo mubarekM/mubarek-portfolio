@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import Image from "next/image";
-import { ArrowUpRight, ArrowRight, X } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, ArrowRight, X } from "lucide-react";
 import { github, GitHubIcon } from "./Brand";
 import { projects } from "./projects-data";
 
@@ -12,7 +12,7 @@ function tiltPreview(event) {
   if (event.pointerType !== "mouse") return;
   const card = event.currentTarget;
   const { top, left, width, height } = card.getBoundingClientRect();
-  card.style.setProperty("--rx", `${(0.4 - (event.clientY - top) / height) * 9}deg`);
+  card.style.setProperty("--rx", `${(0.5 - (event.clientY - top) / height) * 9}deg`);
   card.style.setProperty("--ry", `${((event.clientX - left) / width - 0.5) * 10}deg`);
 }
 
@@ -40,14 +40,22 @@ function Links({ project }) {
 
 export default function Projects() {
   const [filter, setFilter] = useState("All");
-  const [selected, setSelected] = useState(null);
+  const [index, setIndex] = useState(null);
   const dialog = useRef(null);
   const visible = projects.filter((p) => filter === "All" || p.categories.includes(filter));
+  const selected = visible[index];
 
-  function showProject(project) {
-    setSelected(project);
-    dialog.current.showModal();
+  function showProject(nextIndex) {
+    setIndex((nextIndex + visible.length) % visible.length);
+    if (!dialog.current.open) dialog.current.showModal();
     dialog.current.scrollTop = 0;
+  }
+
+  function onDialogKey(event) {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    event.preventDefault();
+    showProject(index + (event.key === "ArrowLeft" ? -1 : 1));
   }
 
   return (
@@ -65,12 +73,12 @@ export default function Projects() {
         </div>
         <p className="sr-only" aria-live="polite">{visible.length} projects shown</p>
         <div className="project-grid">
-          {visible.map((project) => (
+          {visible.map((project, i) => (
             <article key={project.id} className="project" onPointerMove={tiltPreview}>
               <Preview project={project} />
               <div className="project-heading">
                 <h3>
-                  <button onClick={() => showProject(project)} aria-haspopup="dialog">
+                  <button onClick={() => showProject(i)} aria-haspopup="dialog">
                     {project.title}<span className="sr-only"> project details</span>
                     <ArrowRight size={21} />
                   </button>
@@ -87,13 +95,27 @@ export default function Projects() {
       </div>
       <dialog ref={dialog} className="project-dialog" aria-labelledby="detail-title"
         onClick={(event) => { if (event.target === dialog.current) dialog.current.close(); }}
-        onClose={() => setSelected(null)}>
+        onKeyDown={onDialogKey}
+        onClose={() => setIndex(null)}>
         <div className="dialog-inner">
-          <button type="button" className="icon-button close-dialog" onClick={() => dialog.current.close()}
-            aria-label="Close project details"><X size={20} /></button>
+          <div className="dialog-toolbar">
+            <button type="button" className="icon-button close-dialog" onClick={() => dialog.current.close()}
+              aria-label="Close project details"><X size={20} /></button>
+            <div className="dialog-pager">
+              <button type="button" aria-label="Previous project" onClick={() => showProject(index - 1)}>
+                <ArrowLeft size={17} />
+              </button>
+              <span aria-live="polite">
+                {index + 1} / {visible.length}<span className="sr-only"> {selected?.title}</span>
+              </span>
+              <button type="button" aria-label="Next project" onClick={() => showProject(index + 1)}>
+                <ArrowRight size={17} />
+              </button>
+            </div>
+          </div>
           {selected && (
             <>
-              <Preview project={selected} />
+              <Preview key={selected.id} project={selected} />
               <div className="detail-copy">
                 <p className="eyebrow">{selected.kind}</p>
                 <h3 id="detail-title">{selected.title}</h3>
